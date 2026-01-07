@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,16 +8,21 @@ import NewOrder from "@/pages/NewOrder";
 import Services from "@/pages/Services";
 import Orders from "@/pages/Orders";
 import AddFunds from "@/pages/AddFunds";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 
-function Router() {
+function AppRoutes() {
   return (
-    <Switch>
-      <Route path="/" component={NewOrder} />
-      <Route path="/services" component={Services} />
-      <Route path="/orders" component={Orders} />
-      <Route path="/add-funds" component={AddFunds} />
-      <Route component={NotFound} />
-    </Switch>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/dashboard" element={<NewOrder />} />
+      <Route path="/" element={<NewOrder />} />
+      <Route path="/services" element={<Services />} />
+      <Route path="/orders" element={<Orders />} />
+      <Route path="/add-funds" element={<AddFunds />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
@@ -26,7 +31,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Router />
+        <Router>
+          <AppRoutes />
+        </Router>
       </TooltipProvider>
     </QueryClientProvider>
   );
