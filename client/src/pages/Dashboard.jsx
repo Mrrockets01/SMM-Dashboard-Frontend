@@ -1,19 +1,64 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
+import { getDashboardData } from '../services/api';
 
 export default function Dashboard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setError('No authentication token found. Please login.');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const dashboardData = await getDashboardData(token);
+        setData(dashboardData);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to fetch dashboard data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <div className="bg-red-50 text-red-600 p-4 rounded-lg border border-red-200">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
   const cards = [
-    { title: 'Total Balance', value: '$50.00', color: 'bg-blue-50' },
-    { title: 'Total Orders', value: '1,234', color: 'bg-green-50' },
-    { title: 'Transactions', value: '48', color: 'bg-purple-50' },
+    { title: 'Total Balance', value: `$${data?.balance || '0.00'}`, color: 'bg-blue-50' },
+    { title: 'Total Orders', value: data?.totalOrders || '0', color: 'bg-green-50' },
+    { title: 'Transactions', value: data?.recentTransactions?.length || '0', color: 'bg-purple-50' },
   ];
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <Navbar />
+        <Navbar balance={data?.balance} username={data?.username} />
         <main className="p-6">
           <h1 className="text-2xl font-bold mb-6 text-gray-800">Dashboard Overview</h1>
           
