@@ -36,15 +36,16 @@ export default function NewOrder() {
 
   // Derived state
   const availableServices = useMemo(() => {
-    if (!services || !selectedCategoryId) return [];
-    return services.filter((s) => s.categoryId === selectedCategoryId);
+    if (!Array.isArray(services) || !selectedCategoryId) return [];
+    return (services as any[]).filter((s) => s.categoryId === selectedCategoryId);
   }, [services, selectedCategoryId]);
 
   const selectedServiceId = form.watch("serviceId");
   const quantity = form.watch("quantity");
   
   const selectedService = useMemo(() => {
-    return services?.find((s) => s.id === selectedServiceId);
+    if (!Array.isArray(services)) return undefined;
+    return (services as any[]).find((s) => s.id === selectedServiceId);
   }, [services, selectedServiceId]);
 
   // Calculations
@@ -56,7 +57,7 @@ export default function NewOrder() {
 
   // Set default category when loaded
   useEffect(() => {
-    if (categories && categories.length > 0 && !selectedCategoryId) {
+    if (Array.isArray(categories) && categories.length > 0 && !selectedCategoryId) {
       setSelectedCategoryId(categories[0].id);
     }
   }, [categories, selectedCategoryId]);
@@ -87,23 +88,8 @@ export default function NewOrder() {
         serviceId: data.serviceId,
         link: data.link,
         quantity: data.quantity,
-        // We calculate charge on backend usually, but schema implies we might send it?
-        // Wait, schema says `orders` table has charge, but `insertOrderSchema` OMITs charge.
-        // So backend calculates it. Good.
-        // Wait, I checked schema again: `insertOrderSchema` omits `charge`. 
-        // Correct.
-        // But types in schema.ts export `InsertOrder` which is inferred from `insertOrderSchema`.
-        // The API `input` is `insertOrderSchema.extend(...)`.
-        // So we just send serviceId, link, quantity, userId.
-        // Wait, userId is handled by session/backend usually?
-        // The schema has `userId: integer("user_id").notNull()`.
-        // The `insertOrderSchema` omits `id`, `createdAt`, `status`, `charge`.
-        // It DOES NOT omit `userId`. 
-        // Backend SHOULD inject userId from session. 
-        // For this demo, I will hardcode userId: 1 since there is no auth logic in the prompt's `server/routes.ts` snippet.
-        // In a real app, `req.user.id` would be used.
         userId: 1, 
-      },
+      } as any,
       {
         onSuccess: () => {
           toast({
@@ -117,7 +103,7 @@ export default function NewOrder() {
             serviceId: selectedServiceId // Keep service selected
           });
         },
-        onError: (err) => {
+        onError: (err: any) => {
           toast({
             title: "Order Failed",
             description: err.message,
@@ -131,8 +117,9 @@ export default function NewOrder() {
   if (isCatsLoading || isServicesLoading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center h-[60vh]">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
+          <Loader2 className="w-12 h-12 text-primary animate-spin" />
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Loading Order Panel</p>
         </div>
       </AppLayout>
     );
@@ -142,19 +129,19 @@ export default function NewOrder() {
     <AppLayout>
       <div className="max-w-7xl mx-auto space-y-8">
         <header>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white font-display">New Order</h1>
-          <p className="text-muted-foreground font-medium">Choose a service and start growing your reach</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white font-display uppercase tracking-tighter">New Order</h1>
+          <p className="text-slate-400 font-bold">Choose a service and start growing your reach</p>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* LEFT COLUMN - FORM */}
           <div className="lg:col-span-2 space-y-8">
-            <div className="glass-panel rounded-3xl p-6 md:p-10 space-y-10 border border-white/5 shadow-2xl">
+            <div className="glass-panel rounded-[2rem] p-6 md:p-10 space-y-10 border border-white/5 shadow-2xl">
               {/* Category Selection */}
               <div className="space-y-4">
-                <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">1. Select Category</label>
+                <label className="text-sm font-black text-slate-500 uppercase tracking-widest px-1">1. Select Category</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {categories?.map((cat) => (
+                  {(categories as any[])?.map((cat) => (
                     <button
                       key={cat.id}
                       type="button"
@@ -163,11 +150,11 @@ export default function NewOrder() {
                         form.setValue("serviceId", 0); // Reset service
                       }}
                       className={`
-                        px-6 py-4 rounded-2xl text-sm font-bold text-left transition-all duration-300 border-2
+                        px-6 py-4 rounded-2xl text-sm font-black text-left transition-all duration-300 border-2 uppercase tracking-tight
                         ${
                           selectedCategoryId === cat.id
                             ? "bg-primary/20 border-primary text-primary shadow-[0_0_25px_rgba(124,58,237,0.3)] scale-[1.02]"
-                            : "bg-white/5 border-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                            : "bg-white/5 border-white/5 text-slate-500 hover:bg-white/10 hover:text-white"
                         }
                       `}
                     >
@@ -180,11 +167,11 @@ export default function NewOrder() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 {/* Service Selection */}
                 <div className="space-y-4">
-                  <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">2. Choose Service</label>
+                  <label className="text-sm font-black text-slate-500 uppercase tracking-widest px-1">2. Choose Service</label>
                   <div className="relative group">
                     <select
                       {...form.register("serviceId")}
-                      className="w-full bg-white/5 border-2 border-white/5 rounded-2xl px-5 py-4 text-white font-bold focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none cursor-pointer hover:bg-white/10"
+                      className="w-full bg-white/5 border-2 border-white/5 rounded-2xl px-5 py-4 text-white font-black uppercase tracking-tight focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all appearance-none cursor-pointer hover:bg-white/10"
                     >
                       <option value={0} disabled className="bg-slate-900">Select a service...</option>
                       {availableServices.map((service) => (
@@ -193,7 +180,7 @@ export default function NewOrder() {
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
                   </div>

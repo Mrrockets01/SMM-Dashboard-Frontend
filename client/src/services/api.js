@@ -6,7 +6,6 @@ const api = axios.create({
   baseURL: API_URL,
 });
 
-// Request interceptor to add the JWT token to every request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -18,12 +17,10 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle errors globally
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Clear token and redirect to login if unauthorized
       localStorage.removeItem('token');
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
@@ -32,6 +29,11 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/** @typedef {import('../../../shared/schema').Category} Category */
+/** @typedef {import('../../../shared/schema').Service} Service */
+/** @typedef {import('../../../shared/schema').Order} Order */
+/** @typedef {import('../../../shared/schema').User} User */
 
 export const loginUser = async (email, password) => {
   const res = await api.post('/auth/login', { email, password });
