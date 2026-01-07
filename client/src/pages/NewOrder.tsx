@@ -140,178 +140,186 @@ export default function NewOrder() {
 
   return (
     <AppLayout>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* LEFT COLUMN - FORM */}
-        <div className="lg:col-span-2 space-y-6">
-          <div>
-            <h2 className="text-3xl font-bold font-display text-white mb-2">New Order</h2>
-            <p className="text-muted-foreground">Select a service and place your order instantly.</p>
-          </div>
+      <div className="max-w-7xl mx-auto space-y-8">
+        <header>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white font-display">New Order</h1>
+          <p className="text-muted-foreground font-medium">Choose a service and start growing your reach</p>
+        </header>
 
-          <div className="glass-panel rounded-2xl p-6 md:p-8 space-y-8">
-            {/* Category Selection */}
-            <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-300">Category</label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {categories?.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategoryId(cat.id);
-                      form.setValue("serviceId", 0); // Reset service
-                    }}
-                    className={`
-                      px-4 py-3 rounded-xl text-sm font-medium text-left transition-all duration-200 border
-                      ${
-                        selectedCategoryId === cat.id
-                          ? "bg-primary/20 border-primary text-primary shadow-[0_0_20px_rgba(124,58,237,0.3)]"
-                          : "bg-secondary/30 border-white/5 text-muted-foreground hover:bg-secondary/50 hover:text-white"
-                      }
-                    `}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Service Selection */}
-              <div className="space-y-3">
-                <label className="text-sm font-medium text-gray-300">Service</label>
-                <select
-                  {...form.register("serviceId")}
-                  className="w-full bg-secondary/30 border border-white/10 rounded-xl px-4 py-3.5 text-foreground focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all appearance-none"
-                >
-                  <option value={0} disabled>Select a service...</option>
-                  {availableServices.map((service) => (
-                    <option key={service.id} value={service.id}>
-                      {service.id} - {service.name} - ${service.rate}/1k
-                    </option>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* LEFT COLUMN - FORM */}
+          <div className="lg:col-span-2 space-y-8">
+            <div className="glass-panel rounded-3xl p-6 md:p-10 space-y-10 border border-white/5 shadow-2xl">
+              {/* Category Selection */}
+              <div className="space-y-4">
+                <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">1. Select Category</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {categories?.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryId(cat.id);
+                        form.setValue("serviceId", 0); // Reset service
+                      }}
+                      className={`
+                        px-6 py-4 rounded-2xl text-sm font-bold text-left transition-all duration-300 border-2
+                        ${
+                          selectedCategoryId === cat.id
+                            ? "bg-primary/20 border-primary text-primary shadow-[0_0_25px_rgba(124,58,237,0.3)] scale-[1.02]"
+                            : "bg-white/5 border-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                        }
+                      `}
+                    >
+                      {cat.name}
+                    </button>
                   ))}
-                </select>
-                {form.formState.errors.serviceId && (
-                  <p className="text-red-400 text-xs flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    {form.formState.errors.serviceId.message}
-                  </p>
-                )}
+                </div>
               </div>
 
-              {/* Link Input */}
-              <div className="space-y-3">
-                <label className="text-sm font-medium text-gray-300">Link</label>
-                <input
-                  {...form.register("link")}
-                  placeholder="https://instagram.com/p/..."
-                  className="w-full bg-secondary/30 border border-white/10 rounded-xl px-4 py-3.5 text-foreground placeholder:text-muted-foreground/50 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all input-glow"
-                />
-                {form.formState.errors.link && (
-                  <p className="text-red-400 text-xs flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    {form.formState.errors.link.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Quantity Input */}
-              <div className="space-y-3">
-                <label className="text-sm font-medium text-gray-300">Quantity</label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    {...form.register("quantity")}
-                    className="w-full bg-secondary/30 border border-white/10 rounded-xl px-4 py-3.5 text-foreground placeholder:text-muted-foreground/50 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all input-glow"
-                  />
-                  {selectedService && (
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                      Min: {selectedService.min} / Max: {selectedService.max}
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                {/* Service Selection */}
+                <div className="space-y-4">
+                  <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">2. Choose Service</label>
+                  <div className="relative group">
+                    <select
+                      {...form.register("serviceId")}
+                      className="w-full bg-white/5 border-2 border-white/5 rounded-2xl px-5 py-4 text-white font-bold focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none cursor-pointer hover:bg-white/10"
+                    >
+                      <option value={0} disabled className="bg-slate-900">Select a service...</option>
+                      {availableServices.map((service) => (
+                        <option key={service.id} value={service.id} className="bg-slate-900">
+                          {service.name} — ${service.rate}/1k
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
+                  </div>
+                  {form.formState.errors.serviceId && (
+                    <p className="text-red-400 text-xs font-bold flex items-center gap-2 px-1">
+                      <AlertCircle className="w-4 h-4" />
+                      {form.formState.errors.serviceId.message}
+                    </p>
                   )}
                 </div>
-                {form.formState.errors.quantity && (
-                  <p className="text-red-400 text-xs flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    {form.formState.errors.quantity.message}
-                  </p>
-                )}
-              </div>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isOrdering || !selectedService}
-                className="
-                  w-full py-4 rounded-xl font-bold text-lg mt-4
-                  bg-gradient-to-r from-primary to-purple-600
-                  text-white shadow-lg shadow-primary/25
-                  hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5
-                  active:translate-y-0 active:scale-[0.99]
-                  disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
-                  transition-all duration-200 ease-out flex items-center justify-center gap-2
-                "
-              >
-                {isOrdering ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="w-5 h-5" />
-                    Place Order
-                  </>
-                )}
-              </button>
-            </form>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Link Input */}
+                  <div className="space-y-4">
+                    <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">3. Target Link</label>
+                    <input
+                      {...form.register("link")}
+                      placeholder="https://..."
+                      className="w-full bg-white/5 border-2 border-white/5 rounded-2xl px-5 py-4 text-white font-bold placeholder:text-white/20 focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all hover:bg-white/10"
+                    />
+                    {form.formState.errors.link && (
+                      <p className="text-red-400 text-xs font-bold flex items-center gap-2 px-1">
+                        <AlertCircle className="w-4 h-4" />
+                        {form.formState.errors.link.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Quantity Input */}
+                  <div className="space-y-4">
+                    <label className="text-sm font-black text-slate-400 uppercase tracking-widest px-1">4. Quantity</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        {...form.register("quantity")}
+                        className="w-full bg-white/5 border-2 border-white/5 rounded-2xl px-5 py-4 text-white font-bold placeholder:text-white/20 focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all hover:bg-white/10"
+                      />
+                      {selectedService && (
+                        <div className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase text-slate-500 bg-white/5 px-2 py-1 rounded-lg">
+                          {selectedService.min} - {selectedService.max}
+                        </div>
+                      )}
+                    </div>
+                    {form.formState.errors.quantity && (
+                      <p className="text-red-400 text-xs font-bold flex items-center gap-2 px-1">
+                        <AlertCircle className="w-4 h-4" />
+                        {form.formState.errors.quantity.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isOrdering || !selectedService}
+                  className="
+                    w-full py-5 rounded-3xl font-black text-xl mt-4
+                    bg-gradient-to-r from-primary to-purple-600
+                    text-white shadow-2xl shadow-primary/40
+                    hover:shadow-primary/60 hover:-translate-y-1
+                    active:translate-y-0 active:scale-[0.98]
+                    disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none
+                    transition-all duration-300 ease-out flex items-center justify-center gap-3
+                  "
+                >
+                  {isOrdering ? (
+                    <>
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-6 h-6 fill-current" />
+                      Boost Now
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
 
-        {/* RIGHT COLUMN - ORDER SUMMARY */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="glass-panel rounded-2xl p-6 sticky top-24">
-            <h3 className="text-xl font-bold font-display text-white mb-6">Order Summary</h3>
-            
-            <div className="space-y-4 mb-8">
-              <div className="flex justify-between items-start pb-4 border-b border-white/5">
-                <span className="text-muted-foreground">Service</span>
-                <span className="text-right font-medium text-sm max-w-[150px] truncate text-white">
-                  {selectedService ? selectedService.name : "No service selected"}
-                </span>
+          {/* RIGHT COLUMN - ORDER SUMMARY */}
+          <div className="lg:col-span-1">
+            <div className="glass-panel rounded-3xl p-8 sticky top-24 border border-white/5 shadow-2xl space-y-8">
+              <h3 className="text-2xl font-black font-display text-white">Summary</h3>
+              
+              <div className="space-y-6">
+                <div className="flex justify-between items-start">
+                  <span className="text-slate-400 font-bold text-sm">Service</span>
+                  <span className="text-right font-black text-sm max-w-[140px] truncate text-white uppercase tracking-tight">
+                    {selectedService ? selectedService.name : "None"}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400 font-bold text-sm">Rate</span>
+                  <span className="font-black text-white text-sm">
+                    ${selectedService ? selectedService.rate : "0.00"}/1k
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400 font-bold text-sm">Quantity</span>
+                  <span className="font-black text-white text-sm">{(quantity || 0).toLocaleString()}</span>
+                </div>
               </div>
 
-              <div className="flex justify-between items-center pb-4 border-b border-white/5">
-                <span className="text-muted-foreground">Price per 1k</span>
-                <span className="font-medium text-white">
-                  ${selectedService ? selectedService.rate : "0.00"}
-                </span>
+              <div className="bg-primary/20 rounded-2xl p-6 border-2 border-primary/30">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-black uppercase tracking-widest text-primary-foreground opacity-70">Total Charge</span>
+                </div>
+                <div className="text-4xl font-black text-primary font-display tracking-tighter">
+                  ${totalCharge.toFixed(2)}
+                </div>
               </div>
 
-              <div className="flex justify-between items-center pb-4 border-b border-white/5">
-                <span className="text-muted-foreground">Quantity</span>
-                <span className="font-medium text-white">{quantity || 0}</span>
-              </div>
+              {selectedService && (
+                <div className="bg-white/5 p-4 rounded-2xl flex gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <p className="text-xs font-medium text-slate-400 leading-relaxed">
+                    Orders for <span className="text-white">{selectedService.name}</span> usually start within <span className="text-white font-bold">15 minutes</span>.
+                  </p>
+                </div>
+              )}
             </div>
-
-            <div className="bg-primary/10 rounded-xl p-4 border border-primary/20">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-primary-foreground">Total Charge</span>
-              </div>
-              <div className="text-3xl font-bold text-primary font-display">
-                ${totalCharge.toFixed(2)}
-              </div>
-            </div>
-
-            {selectedService && (
-              <div className="mt-6 text-xs text-muted-foreground bg-secondary/50 p-3 rounded-lg flex gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
-                <p>
-                  You are ordering <span className="text-white">{selectedService.name}</span>. 
-                  Average completion time is <span className="text-white">5 minutes</span>.
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </div>
