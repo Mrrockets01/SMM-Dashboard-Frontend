@@ -15,9 +15,13 @@ function Login() {
     setError('');
     try {
       const data = await loginUser(email, password);
-      localStorage.setItem('token', data.token);
-      setMessage('Login successful!');
-      setTimeout(() => setLocation('/dashboard'), 1500);
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+        setMessage('Login successful!');
+        setTimeout(() => setLocation('/dashboard'), 1500);
+      } else {
+        setError('Login failed. No token received.');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     }
