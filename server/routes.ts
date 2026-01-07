@@ -10,9 +10,7 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   // Middleware to mock authentication for this demo
-  // In a real app, this would be handled by Passport session
   app.use(async (req, res, next) => {
-    // Check if we have a demo user
     let user = await storage.getUserByUsername("demo");
     if (!user) {
       user = await storage.createUser({
@@ -20,16 +18,28 @@ export async function registerRoutes(
         balance: "50.00"
       });
     }
-    // Attach demo user id to request for use in routes
     (req as any).user = user;
     next();
   });
 
   app.get(api.user.get.path, async (req, res) => {
     const user = (req as any).user;
-    // Refresh user from DB to get latest balance
     const freshUser = await storage.getUser(user.id);
     res.json(freshUser);
+  });
+
+  // Added endpoint for dashboard data
+  app.get("/api/user/dashboard", async (req, res) => {
+    const user = (req as any).user;
+    const freshUser = await storage.getUser(user.id);
+    const orders = await storage.getOrders(user.id);
+    
+    res.json({
+      username: freshUser?.username,
+      balance: freshUser?.balance,
+      totalOrders: orders.length,
+      recentTransactions: orders.slice(0, 5) // Mocking transactions with orders
+    });
   });
 
   app.get(api.categories.list.path, async (req, res) => {
@@ -58,15 +68,12 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Service not found" });
       }
 
-      // Calculate charge: (Quantity * Rate) / 1000
       const charge = (input.quantity * Number(service.rate) / 1000).toFixed(2);
       
-      // Check balance
       if (Number(user.balance) < Number(charge)) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      // Create order
       const order = await storage.createOrder({
         ...input,
         userId: user.id,
@@ -74,7 +81,6 @@ export async function registerRoutes(
         status: "pending"
       });
 
-      // Deduct balance
       const newBalance = (Number(user.balance) - Number(charge)).toFixed(2);
       await storage.updateUserBalance(user.id, newBalance);
 
@@ -90,7 +96,6 @@ export async function registerRoutes(
     }
   });
 
-  // Seed data function
   await seedData();
 
   return httpServer;
@@ -99,8 +104,6 @@ export async function registerRoutes(
 async function seedData() {
   const categories = await storage.getCategories();
   if (categories.length === 0) {
-    console.log("Seeding data...");
-    
     const cat1 = await storage.createCategory({ name: "Instagram", sortOrder: 1 });
     const cat2 = await storage.createCategory({ name: "TikTok", sortOrder: 2 });
     const cat3 = await storage.createCategory({ name: "YouTube", sortOrder: 3 });
@@ -140,7 +143,5 @@ async function seedData() {
       min: 100,
       max: 5000
     });
-    
-    console.log("Seeding completed.");
   }
 }
