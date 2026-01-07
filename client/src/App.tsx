@@ -10,13 +10,14 @@ import Orders from "@/pages/Orders";
 import AddFunds from "@/pages/AddFunds";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import Dashboard from "@/pages/Dashboard";
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/dashboard" element={<NewOrder />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/" element={<NewOrder />} />
       <Route path="/services" element={<Services />} />
       <Route path="/orders" element={<Orders />} />
